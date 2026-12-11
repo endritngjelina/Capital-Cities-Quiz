@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Cities Speed Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            max-width: 900px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.3s ease;
+        }
+
+        .game-area {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .question-container {
+            background: #fff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .country-flag {
+            font-size: 3rem;
+            margin: 1rem 0;
+        }
+
+        .input-area {
+            margin-bottom: 1.5rem;
+        }
+
+        .answer-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .multiple-choice {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .choice-btn {
+            padding: 1rem;
+            font-size: 1.1rem;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .choice-btn.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .choice-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .timer-circle {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle-bg,
+        .timer-circle-progress {
+            fill: none;
+            stroke-width: 6;
+        }
+
+        .timer-circle-bg {
+            stroke: #e9ecef;
+        }
+
+        .timer-circle-progress {
+            stroke: #ff4757;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff4757;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 1rem 1.5rem;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .feedback {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .results {
+            text-align: center;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .streak-indicator {
+            display: inline-block;
+            margin-left: 1rem;
+            padding: 0.3rem 0.8rem;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .difficulty-indicator {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 1rem;
+        }
+
+        .difficulty-easy { background: #4CAF50; color: white; }
+        .difficulty-medium { background: #FF9800; color: white; }
+        .difficulty-hard { background: #f44336; color: white; }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+                margin: 1rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .game-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stat-item {
+                flex: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Capital Cities Speed Quiz</h1>
+            <p class="subtitle">Test your geography knowledge - gets faster as you progress!</p>
+        </div>
+
+        <div id="gameStats" class="game-stats hidden">
+            <div class="stat-item">
+                <div class="stat-value" id="scoreValue">0</div>
+                <div class="stat-label">Score</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="streakValue">0</div>
+                <div class="stat-label">Streak</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="timeValue">30</div>
+                <div class="stat-label">Time (s)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="levelValue">1</div>
+                <div class="stat-label">Level</div>
+            </div>
+        </div>
+
+        <div id="progressContainer" class="hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div id="modeSelection" class="mode-selector">
+            <div class="mode-btn active" data-mode="typing">
+                <h3>Typing Mode</h3>
+                <p>Type the capital city</p>
+            </div>
+            <div class="mode-btn" data-mode="multiple-choice">
+                <h3>Multiple Choice</h3>
+                <p>Choose from 4 options</p>
+            </div>
+            <div class="mode-btn" data-mode="challenge">
+                <h3>Challenge Mode</h3>
+                <p>Time pressure increases</p>
+            </div>
+        </div>
+
+        <div id="gameArea" class="game-area hidden">
+            <div id="timerContainer" class="timer-circle hidden">
+                <svg class="timer-svg" width="80" height="80">
+                    <circle class="timer-circle-bg" cx="40" cy="40" r="35"></circle>
+                    <circle class="timer-circle-progress" cx="40" cy="40" r="35" 
+                            stroke-dasharray="220" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="timer-text" id="timerText">30</div>
+            </div>
+
+            <div class="question-container">
+                <div class="question">
+                    What is the capital of <strong id="countryName">Country</strong>?
+                    <span id="difficultyIndicator" class="difficulty-indicator"></span>
+                    <span id="streakIndicator" class="streak-indicator hidden">🔥 Streak!</span>
+                </div>
+                <div class="country-flag" id="countryFlag">🏴</div>
+                
+                <div id="typingInput" class="input-area">
+                    <input type="text" id="answerInput" class="answer-input" 
+                           placeholder="Enter capital city..." autocomplete="off">
+                </div>
+                
+                <div id="multipleChoice" class="multiple-choice hidden">
+                    <button class="choice-btn" data-choice="0"></button>
+                    <button class="choice-btn" data-choice="1"></button>
+                    <button class="choice-btn" data-choice="2"></button>
+                    <button class="choice-btn" data-choice="3"></button>
+                </div>
+                
+                <div id="feedback" class="feedback hidden"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn btn-primary">Start Game</button>
+            <button id="nextBtn" class="btn btn-secondary hidden">Next Question</button>
+            <button id="restartBtn" class="btn btn-secondary hidden">New Game</button>
+        </div>
+
+        <div id="results" class="results hidden">
+            <h2>Game Over!</h2>
+            <div class="score-circle">
+                <svg width="120" height="120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e9ecef" stroke-width="8"></circle>
+                    <circle id="scoreCircle" cx="60" cy="60" r="50" fill="none" stroke="#4CAF50" 
+                            stroke-width="8" stroke-dasharray="314" stroke-dashoffset="314" 
+                            transform="rotate(-90 60 60)"></circle>
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <div style="font-size: 1.5rem; font-weight: bold;" id="finalScore">0</div>
+                    <div style="font-size: 0.9rem; color: #666;">Final Score</div>
+                </div>
+            </div>
+            <div id="performanceStats"></div>
+        </div>
+    </div>
+
+    <script>
+        class CapitalQuiz {
+            constructor() {
+                this.countries = [
+                    // Easy (Common countries)
+                    { country: 'France', capital: 'Paris', flag: '🇫🇷', difficulty: 'easy' },
+                    { country: 'Germany', capital: 'Berlin', flag: '🇩🇪', difficulty: 'easy' },
+                    { country: 'Italy', capital: 'Rome', flag: '🇮🇹', difficulty: 'easy' },
+                    { country: 'Spain', capital: 'Madrid', flag: '🇪🇸', difficulty: 'easy' },
+                    { country: 'United Kingdom', capital: 'London', flag: '🇬🇧', difficulty: 'easy' },
+                    { country: 'Japan', capital: 'Tokyo', flag: '🇯🇵', difficulty: 'easy' },
+                    { country: 'China', capital: 'Beijing', flag: '🇨🇳', difficulty: 'easy' },
+                    { country: 'Russia', capital: 'Moscow', flag: '🇷🇺', difficulty: 'easy' },
+                    { country: 'United States', capital: 'Washington D.C.', flag: '🇺🇸', difficulty: 'easy' },
+                    { country: 'Canada', capital: 'Ottawa', flag: '🇨🇦', difficulty: 'easy' },
+                    
+                    // Medium (Less common)
+                    { country: 'Norway', capital: 'Oslo', flag: '🇳🇴', difficulty: 'medium' },
+                    { country: 'Sweden', capital: 'Stockholm', flag: '🇸🇪', difficulty: 'medium' },
+                    { country: 'Finland', capital: 'Helsinki', flag: '🇫🇮', difficulty: 'medium' },
+                    { country: 'Denmark', capital: 'Copenhagen', flag: '🇩🇰', difficulty: 'medium' },
+                    { country: 'Netherlands', capital: 'Amsterdam', flag: '🇳🇱', difficulty: 'medium' },
+                    { country: 'Belgium', capital: 'Brussels', flag: '🇧🇪', difficulty: 'medium' },
+                    { country: 'Switzerland', capital: 'Bern', flag: '🇨🇭', difficulty: 'medium' },
+                    { country: 'Austria', capital: 'Vienna', flag: '🇦🇹', difficulty: 'medium' },
+                    { country: 'Portugal', capital: 'Lisbon', flag: '🇵🇹', difficulty: 'medium' },
+                    { country: 'Greece', capital: 'Athens', flag: '🇬🇷', difficulty: 'medium' },
+                    { country: 'Turkey', capital: 'Ankara', flag: '🇹🇷', difficulty: 'medium' },
+                    { country: 'Poland', capital: 'Warsaw', flag: '🇵🇱', difficulty: 'medium' },
+                    { country: 'Czech Republic', capital: 'Prague', flag: '🇨🇿', difficulty: 'medium' },
+                    { country: 'Hungary', capital: 'Budapest', flag: '🇭🇺', difficulty: 'medium' },
+                    { country: 'Thailand', capital: 'Bangkok', flag: '🇹🇭', difficulty: 'medium' },
+                    { country: 'Vietnam', capital: 'Hanoi', flag: '🇻🇳', difficulty: 'medium' },
+                    { country: 'Indonesia', capital: 'Jakarta', flag: '🇮🇩', difficulty: 'medium' },
+                    { country: 'Philippines', capital: 'Manila', flag: '🇵🇭', difficulty: 'medium' },
+                    { country: 'Malaysia', capital: 'Kuala Lumpur', flag: '🇲🇾', difficulty: 'medium' },
+                    { country: 'Singapore', capital: 'Singapore', flag: '🇸🇬', difficulty: 'medium' },
+                    
+                    // Hard (Challenging)
+                    { country: 'Kazakhstan', capital: 'Nur-Sultan', flag: '🇰🇿', difficulty: 'hard' },
+                    { country: 'Uzbekistan', capital: 'Tashkent', flag: '🇺🇿', difficulty: 'hard' },
+                    { country: 'Mongolia', capital: 'Ulaanbaatar', flag: '🇲🇳', difficulty: 'hard' },
+                    { country: 'Kyrgyzstan', capital: 'Bishkek', flag: '🇰🇬', difficulty: 'hard' },
+                    { country: 'Tajikistan', capital: 'Dushanbe', flag: '🇹🇯', difficulty: 'hard' },
+                    { country: 'Turkmenistan', capital: 'Ashgabat', flag: '🇹🇲', difficulty: 'hard' },
+                    { country: 'Azerbaijan', capital: 'Baku', flag: '🇦🇿', difficulty: 'hard' },
+                    { country: 'Georgia', capital: 'Tbilisi', flag: '🇬🇪', difficulty: 'hard' },
+                    { country: 'Armenia', capital: 'Yerevan', flag: '🇦🇲', difficulty: 'hard' },
+                    { country: 'Moldova', capital: 'Chisinau', flag: '🇲🇩', difficulty: 'hard' },
+                    { country: 'Belarus', capital: 'Minsk', flag: '🇧🇾', difficulty: 'hard' },
+                    { country: 'Estonia', capital: 'Tallinn', flag: '🇪🇪', difficulty: 'hard' },
+                    { country: 'Latvia', capital: 'Riga', flag: '🇱🇻', difficulty: 'hard' },
+                    { country: 'Lithuania', capital: 'Vilnius', flag: '🇱🇹', difficulty: 'hard' },
+                    { country: 'Slovenia', capital: 'Ljubljana', flag: '🇸🇮', difficulty: 'hard' },
+                    { country: 'Slovakia', capital: 'Bratislava', flag: '🇸🇰', difficulty: 'hard' },
+                    { country: 'Croatia', capital: 'Zagreb', flag: '🇭🇷', difficulty: 'hard' },
+                    { country: 'Bosnia and Herzegovina', capital: 'Sarajevo', flag: '🇧🇦', difficulty: 'hard' },
+                    { country: 'Montenegro', capital: 'Podgorica', flag: '🇲🇪', difficulty: 'hard' },
+                    { country: 'North Macedonia', capital: 'Skopje', flag: '🇲🇰', difficulty: 'hard' }
+                ];
+
+                this.gameState = {
+                    score: 0,
+                    streak: 0,
+                    maxStreak: 0,
+                    level: 1,
+                    timeLeft: 30,
+                    mode: 'typing',
+                    isPlaying: false,
+                    currentQuestion: null,
+                    questionIndex: 0,
+                    correctAnswers: 0,
+                    totalAnswers: 0,
+                    startTime: null
+                };
+
+                this.timers = {
+                    game: null,
+                    question: null
+                };
+
+                this.bindEvents();
+                this.showModeSelection();
+            }
+
+            bindEvents() {
+                document.getElementById('startBtn').addEventListener('click', () => this.startGame());
+                document.getElementById('nextBtn').addEventListener('click', () => this.nextQuestion());
+                document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+                document.getElementById('answerInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.checkAnswer();
+                });
+
+                // Mode selection
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.selectMode(btn.dataset.mode));
+                });
+
+                // Multiple choice buttons
+                document.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.selectChoice(parseInt(btn.dataset.choice)));
+                });
+            }
+
+            selectMode(mode) {
+                this.gameState.mode = mode;
+                document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            }
+
+            showModeSelection() {
+                document.getElementById('modeSelection').classList.remove('hidden');
+                document.getElementById('gameArea').classList.add('hidden');
+                document.getElementById('gameStats').classList.add('hidden');
+                document.getElementById('progressContainer').classList.add('hidden');
+                document.getElementById('results').classList.add('hidden');
+            }
+
+            startGame() {
+                this.resetGameState();
+                this.gameState.isPlaying = true;
+                this.gameState.startTime = Date.now();
+                
+                document.getElementById('modeSelection').classList.add('hidden');
+                document.getElementById('gameArea').classList.remove('hidden');
+                document.getElementById('gameStats').classList.remove('hidden');
+                document.getElementById('progressContainer').classList.remove('hidden');
+                document.getElementById('startBtn').classList.add('hidden');
+                document.getElementById('nextBtn').classList.remove('hidden');
+
+                if (this.gameState.mode === 'challenge') {
+                    document.getElementById('timerContainer').classList.remove('hidden');
+                    this.startTimer();
+                }
+
+                this.nextQuestion();
+            }
+
+            resetGameState() {
+                this.gameState = {
+                    ...this.gameState,
+                    score: 0,
+                    streak: 0,
+                    maxStreak: 0,
+                    level: 1,
+                    timeLeft: 30,
+                    isPlaying: false,
+                    currentQuestion: null,
+                    questionIndex: 0,
+                    correctAnswers: 0,
+                    totalAnswers: 0,
+                    startTime: null
+                };
+                this.clearTimers();
+            }
+
+            nextQuestion() {
+                if (!this.gameState.isPlaying) return;
+
+                this.clearQuestionTimer();
+                this.generateQuestion();
+                this.updateDisplay();
+                this.clearFeedback();
+
+                // Setup input based on mode
+                if (this.gameState.mode === 'multiple-choice') {
+                    document.getElementById('typingInput').classList.add('hidden');
+                    document.getElementById('multipleChoice').classList.remove('hidden');
+                    this.setupMultipleChoice();
+                } else {
+                    document.getElementById('typingInput').classList.remove('hidden');
+                    document.getElementById('multipleChoice').classList.add('hidden');
+                    document.getElementById('answerInput').focus();
+                }
+
+                if (this.gameState.mode === 'challenge') {
+                    this.startQuestionTimer();
+                }
+            }
+
+            generateQuestion() {
+                // Progressive difficulty based on level
+                let availableCountries = this.countries;
+                if (this.gameState.level <= 3) {
+                    availableCountries = this.countries.filter(c => c.difficulty === 'easy');
+                } else if (this.gameState.level <= 7) {
+                    availableCountries = this.countries.filter(c => ['easy', 'medium'].includes(c.difficulty));
+                }
+
+                const randomIndex = Math.floor(Math.random() * availableCountries.length);
+                this.gameState.currentQuestion = availableCountries[randomIndex];
+                this.gameState.questionIndex++;
+            }
+
+            setupMultipleChoice() {
+                const correct = this.gameState.currentQuestion;
+                const incorrectOptions = this.countries
+                    .filter(c => c.country !== correct.country)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, 3);
+
+                const allOptions = [correct, ...incorrectOptions].sort(() => Math.random() - 0.5);
+                this.correctChoiceIndex = allOptions.findIndex(opt => opt.country === correct.country);
+
+                document.querySelectorAll('.choice-btn').forEach((btn, index) => {
+                    btn.textContent = allOptions[index].capital;
+                    btn.classList.remove('correct', 'incorrect');
+                    btn.disabled = false;
+                });
+            }
+
+            startTimer() {
+                this.timers.game = setInterval(() => {
+                    this.gameState.timeLeft--;
+                    if (this.gameState.timeLeft <= 0) {
+                        this.endGame();
+                    }
+                    this.updateDisplay();
+                }, 1000);
+            }
+
+            startQuestionTimer() {
+                const baseTime = Math.max(10 - this.gameState.level, 5); // Decreases with level
+                let timeLeft = baseTime;
+                
+                const circumference = 2 * Math.PI * 35;
+                const timerCircle = document.querySelector('.timer-circle-progress');
+                
+                this.timers.question = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timerText').textContent = timeLeft;
+                    
+                    const progress = timeLeft / baseTime;
+                    const offset = circumference * (1 - progress);
+                    timerCircle.style.strokeDashoffset = offset;
+                    
+                    if (timeLeft <= 0) {
+                        this.checkAnswer('', true);
+                    }
+                }, 1000);
+
+                document.getElementById('timerText').textContent = timeLeft;
+                timerCircle.style.strokeDashoffset = 0;
+            }
+
+            clearTimers() {
+                if (this.timers.game) clearInterval(this.timers.game);
+                if (this.timers.question) clearInterval(this.timers.question);
+            }
+
+            clearQuestionTimer() {
+                if (this.timers.question) clearInterval(this.timers.question);
+            }
+
+            checkAnswer(userAnswer = null, timeout = false) {
+                if (!this.gameState.isPlaying) return;
+
+                this.clearQuestionTimer();
+                this.gameState.totalAnswers++;
+
+                let isCorrect = false;
+                const correctAnswer = this.gameState.currentQuestion.capital.toLowerCase();
+
+                if (timeout) {
+                    userAnswer = '';
+                } else if (userAnswer === null) {
+                    if (this.gameState.mode === 'multiple-choice') return;
+                    userAnswer = document.getElementById('answerInput').value.trim();
+                }
+
+                // Check answer with fuzzy matching
+                isCorrect = this.fuzzyMatch(userAnswer.toLowerCase(), correctAnswer);
+
+                if (isCorrect) {
+                    this.handleCorrectAnswer();
+                } else {
+                    this.handleIncorrectAnswer();
+                }
+
+                this.showFeedback(isCorrect, timeout);
+                this.updateDisplay();
+
+                // Auto-advance after feedback
+                setTimeout(() => {
+                    if (this.gameState.isPlaying) {
+                        this.nextQuestion();
+                    }
+                }, 1500);
+            }
+
+            fuzzyMatch(input, correct) {
+                // Exact match
+                if (input === correct) return true;
+                
+                // Remove common prefixes/suffixes and special characters
+                const normalize = (str) => str
+                    .replace(/^(new|saint|san|santa|mount|fort)\s+/i, '')
+                    .replace(/\s+(city|town|capital)$/i, '')
+                    .replace(/[^\w\s]/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                
+                const normalizedInput = normalize(input);
+                const normalizedCorrect = normalize(correct);
+                
+                // Normalized match
+                if (normalizedInput === normalizedCorrect) return true;
+                
+                // Partial match (at least 80% similarity)
+                const similarity = this.calculateSimilarity(normalizedInput, normalizedCorrect);
+                return similarity >= 0.8;
+            }
+
+            calculateSimilarity(str1, str2) {
+                const longer = str1.length > str2.length ? str1 : str2;
+                const shorter = str1.length > str2.length ? str2 : str1;
+                
+                if (longer.length === 0) return 1.0;
+                
+                const editDistance = this.levenshteinDistance(longer, shorter);
+                return (longer.length - editDistance) / longer.length;
+            }
+
+            levenshteinDistance(str1, str2) {
+                const matrix = [];
+                
+                for (let i = 0; i <= str2.length; i++) {
+                    matrix[i] = [i];
+                }
+                
+                for (let j = 0; j <= str1.length; j++) {
+                    matrix[0][j] = j;
+                }
+                
+                for (let i = 1; i <= str2.length; i++) {
+                    for (let j = 1; j <= str1.length; j++) {
+                        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                            matrix[i][j] = matrix[i - 1][j - 1];
+                        } else {
+                            matrix[i][j] = Math.min(
+                                matrix[i - 1][j - 1] + 1,
+                                matrix[i][j - 1] + 1,
+                                matrix[i - 1][j] + 1
+                            );
+                        }
+                    }
+                }
+                
+                return matrix[str2.length][str1.length];
+            }
+
+            selectChoice(choiceIndex) {
+                if (!this.gameState.isPlaying) return;
+                
+                const buttons = document.querySelectorAll('.choice-btn');
+                const isCorrect = choiceIndex === this.correctChoiceIndex;
+                
+                // Disable all buttons and show correct answer
+                buttons.forEach((btn, index) => {
+                    btn.disabled = true;
+                    if (index === this.correctChoiceIndex) {
+                        btn.classList.add('correct');
+                    } else if (index === choiceIndex && !isCorrect) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+                
+                this.checkAnswer(isCorrect ? this.gameState.currentQuestion.capital : 'wrong');
+            }
+
+            handleCorrectAnswer() {
+                this.gameState.score += this.calculatePoints();
+                this.gameState.streak++;
+                this.gameState.correctAnswers++;
+                this.gameState.maxStreak = Math.max(this.gameState.maxStreak, this.gameState.streak);
+                
+                // Level up every 5 correct answers
+                if (this.gameState.correctAnswers % 5 === 0) {
+                    this.gameState.level++;
+                    this.gameState.timeLeft += 10; // Bonus time for leveling up
+                }
+            }
+
+            handleIncorrectAnswer() {
+                this.gameState.streak = 0;
+                if (this.gameState.mode === 'challenge') {
+                    this.gameState.timeLeft -= 5; // Penalty for wrong answer
+                }
+            }
+
+            calculatePoints() {
+                let basePoints = 100;
+                const streakBonus = Math.min(this.gameState.streak * 10, 100);
+                const levelBonus = this.gameState.level * 5;
+                const difficultyBonus = this.gameState.currentQuestion.difficulty === 'hard' ? 50 : 
+                                       this.gameState.currentQuestion.difficulty === 'medium' ? 25 : 0;
+                
+                return basePoints + streakBonus + levelBonus + difficultyBonus;
+            }
+
+            showFeedback(isCorrect, timeout = false) {
+                const feedback = document.getElementById('feedback');
+                feedback.classList.remove('hidden', 'correct', 'incorrect');
+                
+                if (timeout) {
+                    feedback.classList.add('incorrect');
+                    feedback.innerHTML = `⏰ Time's up! The correct answer is <strong>${this.gameState.currentQuestion.capital}</strong>`;
+                } else if (isCorrect) {
+                    feedback.classList.add('correct');
+                    const points = this.calculatePoints();
+                    feedback.innerHTML = `🎉 Correct! +${points} points`;
+                } else {
+                    feedback.classList.add('incorrect');
+                    feedback.innerHTML = `❌ Incorrect. The correct answer is <strong>${this.gameState.currentQuestion.capital}</strong>`;
+                }
+            }
+
+            clearFeedback() {
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('answerInput').value = '';
+            }
+
+            updateDisplay() {
+                // Update stats
+                document.getElementById('scoreValue').textContent = this.gameState.score.toLocaleString();
+                document.getElementById('streakValue').textContent = this.gameState.streak;
+                document.getElementById('timeValue').textContent = this.gameState.timeLeft;
+                document.getElementById('levelValue').textContent = this.gameState.level;
+                
+                // Update progress bar
+                const progress = (this.gameState.correctAnswers % 5) / 5 * 100;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+                
+                // Update question display
+                if (this.gameState.currentQuestion) {
+                    document.getElementById('countryName').textContent = this.gameState.currentQuestion.country;
+                    document.getElementById('countryFlag').textContent = this.gameState.currentQuestion.flag;
+                    
+                    // Update difficulty indicator
+                    const difficultyEl = document.getElementById('difficultyIndicator');
+                    difficultyEl.textContent = this.gameState.currentQuestion.difficulty.toUpperCase();
+                    difficultyEl.className = `difficulty-indicator difficulty-${this.gameState.currentQuestion.difficulty}`;
+                    
+                    // Show streak indicator
+                    const streakEl = document.getElementById('streakIndicator');
+                    if (this.gameState.streak >= 3) {
+                        streakEl.classList.remove('hidden');
+                        streakEl.textContent = `🔥 ${this.gameState.streak} Streak!`;
+                    } else {
+                        streakEl.classList.add('hidden');
+                    }
+                }
+                
+                // Check for game end conditions
+                if (this.gameState.mode === 'challenge' && this.gameState.timeLeft <= 0) {
+                    this.endGame();
+                }
+            }
+
+            endGame() {
+                this.gameState.isPlaying = false;
+                this.clearTimers();
+                
+                const gameTime = (Date.now() - this.gameState.startTime) / 1000;
+                const accuracy = this.gameState.totalAnswers > 0 ? 
+                    Math.round((this.gameState.correctAnswers / this.gameState.totalAnswers) * 100) : 0;
+                
+                // Hide game area and show results
+                document.getElementById('gameArea').classList.add('hidden');
+                document.getElementById('gameStats').classList.add('hidden');
+                document.getElementById('progressContainer').classList.add('hidden');
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('restartBtn').classList.remove('hidden');
+                document.getElementById('results').classList.remove('hidden');
+                
+                // Animate score circle
+                const scorePercentage = Math.min(this.gameState.score / 1000, 1);
+                const circumference = 2 * Math.PI * 50;
+                const offset = circumference * (1 - scorePercentage);
+                
+                setTimeout(() => {
+                    document.getElementById('scoreCircle').style.strokeDashoffset = offset;
+                }, 100);
+                
+                // Update final results
+                document.getElementById('finalScore').textContent = this.gameState.score.toLocaleString();
+                
+                const performanceStats = document.getElementById('performanceStats');
+                performanceStats.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-top: 2rem;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #4CAF50;">${this.gameState.correctAnswers}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Correct</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #ff4757;">${accuracy}%</div>
+                            <div style="font-size: 0.9rem; color: #666;">Accuracy</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">${this.gameState.maxStreak}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Best Streak</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #764ba2;">${this.gameState.level}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Level Reached</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                        <div style="text-align: center; color: #666;">
+                            Game Duration: ${Math.round(gameTime)}s | 
+                            ${this.getPerformanceRating(accuracy, this.gameState.maxStreak)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            getPerformanceRating(accuracy, maxStreak) {
+                if (accuracy >= 90 && maxStreak >= 10) return "🏆 Geography Master!";
+                if (accuracy >= 80 && maxStreak >= 7) return "🌟 Excellent Performance!";
+                if (accuracy >= 70 && maxStreak >= 5) return "👍 Good Job!";
+                if (accuracy >= 60) return "📚 Keep Studying!";
+                return "🎯 Practice Makes Perfect!";
+            }
+
+            restartGame() {
+                this.showModeSelection();
+                document.getElementById('startBtn').classList.remove('hidden');
+                document.getElementById('restartBtn').classList.add('hidden');
+                document.getElementById('timerContainer').classList.add('hidden');
+            }
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new CapitalQuiz();
+        });
+    </script>
+</body>
+</html>
