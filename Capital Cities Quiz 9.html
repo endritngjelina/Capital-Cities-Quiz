@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Cities Speed Quiz | Professional Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .quiz-container {
+            background: rgba(0, 5, 24, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            z-index: -1;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #a5d8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+            color: #a5d8ff;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            line-height: 1.6;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 20, 60, 0.5);
+            padding: 1.2rem;
+            border-radius: 18px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+            position: relative;
+            padding: 0.8rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            background: rgba(0, 40, 100, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+            color: #a5d8ff;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 0.3rem;
+            background: linear-gradient(45deg, #fff, #4dabf7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66, #ffd43b, #ff6b6b);
+            transition: width 0.1s linear;
+            border-radius: 5px;
+        }
+
+        .question-section {
+            background: rgba(0, 15, 40, 0.6);
+            padding: 2.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .easy { background: linear-gradient(45deg, #51cf66, #2b8a3e); }
+        .medium { background: linear-gradient(45deg, #ffd43b, #f08c00); }
+        .hard { background: linear-gradient(45deg, #ff6b6b, #c92a2a); }
+        .expert { background: linear-gradient(45deg, #cc5de8, #862e9c); }
+
+        .question {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .input-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            font-size: 1.3rem;
+            border: 2px solid rgba(100, 180, 255, 0.4);
+            border-radius: 15px;
+            background: rgba(0, 20, 50, 0.5);
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .answer-input:focus {
+            border-color: #4dabf7;
+            background: rgba(0, 30, 70, 0.7);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .answer-input::placeholder {
+            color: rgba(200, 225, 255, 0.6);
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .choice {
+            padding: 1.5rem;
+            background: rgba(0, 30, 70, 0.6);
+            border: 2px solid rgba(100, 180, 255, 0.3);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .choice:hover {
+            background: rgba(0, 50, 120, 0.7);
+            transform: translateY(-3px);
+            border-color: rgba(100, 180, 255, 0.6);
+        }
+
+        .choice.selected {
+            background: rgba(77, 171, 247, 0.3);
+            border-color: #4dabf7;
+        }
+
+        .choice.correct {
+            background: rgba(81, 207, 102, 0.5);
+            border-color: #51cf66;
+            animation: correctPulse 0.6s ease-in-out;
+        }
+
+        .choice.incorrect {
+            background: rgba(255, 107, 107, 0.5);
+            border-color: #ff6b6b;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(81, 207, 102, 0.7); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1.2rem 2.2rem;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            min-width: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #339af0, #1c7ed6);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(77, 171, 247, 0.2);
+            color: white;
+            border: 2px solid rgba(100, 180, 255, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #e03131);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            padding: 1.2rem;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.2rem;
+        }
+
+        .feedback.correct {
+            background: rgba(81, 207, 102, 0.25);
+            border: 2px solid #51cf66;
+        }
+
+        .feedback.incorrect {
+            background: rgba(255, 107, 107, 0.25);
+            border: 2px solid #ff6b6b;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 1.5rem 0;
+            background: linear-gradient(45deg, #ffd43b, #fab005);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .performance-analysis {
+            background: rgba(0, 20, 60, 0.6);
+            padding: 2rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            text-align: left;
+            border: 1px solid rgba(100, 180, 255, 0.2);
+        }
+
+        .performance-analysis h3 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #a5d8ff;
+            font-size: 1.5rem;
+        }
+
+        .performance-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            background: rgba(0, 30, 70, 0.4);
+            border-radius: 12px;
+            font-size: 1.1rem;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #fff, #4dabf7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .streak-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            font-weight: bold;
+            animation: bounceIn 0.5s ease-out;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            font-size: 1.1rem;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 1rem 2rem;
+            border: 2px solid rgba(100, 180, 255, 0.4);
+            background: rgba(0, 30, 70, 0.6);
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1.1rem;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .mode-btn.active {
+            background: rgba(77, 171, 247, 0.3);
+            border-color: #4dabf7;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .mode-btn:hover {
+            background: rgba(0, 50, 120, 0.7);
+            transform: translateY(-3px);
+        }
+
+        .combo-multiplier {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 1.5rem 3rem;
+            border-radius: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 1000;
+            animation: comboAnimation 1.2s ease-out;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes comboAnimation {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.3) rotate(5deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0; }
+        }
+
+        .leaderboard {
+            margin-top: 2rem;
+            background: rgba(0, 20, 60, 0.6);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(100, 180, 255, 0.2);
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #a5d8ff;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            background: rgba(0, 30, 70, 0.4);
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .leaderboard-rank {
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd43b, #fab005);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 30, 70, 0.6);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid rgba(100, 180, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            background: rgba(0, 50, 120, 0.7);
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 1.8rem;
+            }
+            
+            .title {
+                font-size: 2.3rem;
+            }
+            
+            .choices {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .question {
+                font-size: 1.5rem;
+            }
+            
+            .stat {
+                min-width: 80px;
+            }
+            
+            .mode-btn {
+                min-width: 150px;
+                padding: 0.8rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-bar {
+                gap: 0.8rem;
+            }
+            
+            .stat {
+                min-width: 70px;
+                padding: 0.6rem;
+            }
+            
+            .stat-value {
+                font-size: 1.6rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .final-score {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="sound-toggle" id="soundToggle">
+            <i class="fas fa-volume-up"></i>
+        </div>
+        
+        <div class="header">
+            <h1 class="title"><i class="fas fa-globe-americas"></i> Capital Cities Speed Quiz</h1>
+            <p class="subtitle">Test your geography knowledge with this professional-grade quiz featuring multiple game modes and difficulty levels</p>
+        </div>
+
+        <div id="startScreen">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="typing">
+                    <i class="fas fa-keyboard"></i> Typing Mode
+                </button>
+                <button class="mode-btn" data-mode="multiple">
+                    <i class="fas fa-list"></i> Multiple Choice
+                </button>
+                <button class="mode-btn" data-mode="flag">
+                    <i class="fas fa-flag"></i> Flag Challenge
+                </button>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="startGame()">
+                    <i class="fas fa-play"></i> Start Quiz
+                </button>
+                <button class="btn btn-secondary" onclick="showInstructions()">
+                    <i class="fas fa-info-circle"></i> Instructions
+                </button>
+            </div>
+        </div>
+
+        <div id="gameScreen" style="display: none;">
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Question</div>
+                    <div class="stat-value"><span id="currentQ">1</span>/<span id="totalQ">20</span></div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Streak</div>
+                    <div class="stat-value" id="streak">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Speed</div>
+                    <div class="stat-value" id="speed">1x</div>
+                </div>
+            </div>
+
+            <div class="timer-bar">
+                <div class="timer-fill" id="timerFill"></div>
+            </div>
+
+            <div class="question-section">
+                <div class="difficulty-badge" id="difficulty">Easy</div>
+                <div class="question" id="question">What is the capital of France?</div>
+                
+                <div id="flagContainer" style="display: none; font-size: 4rem; text-align: center; margin-bottom: 1rem;"></div>
+                
+                <div id="typingInput" class="input-section">
+                    <input type="text" class="answer-input" id="answerInput" placeholder="Type your answer here..." autocomplete="off">
+                </div>
+
+                <div id="multipleChoice" class="choices" style="display: none;">
+                    <div class="choice" data-choice="0"></div>
+                    <div class="choice" data-choice="1"></div>
+                    <div class="choice" data-choice="2"></div>
+                    <div class="choice" data-choice="3"></div>
+                </div>
+
+                <div id="feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+                <button class="btn btn-secondary" onclick="skipQuestion()">
+                    <i class="fas fa-forward"></i> Skip
+                </button>
+                <button class="btn btn-danger" onclick="endGame()">
+                    <i class="fas fa-stop"></i> End Game
+                </button>
+            </div>
+        </div>
+
+        <div id="gameOverScreen" style="display: none;">
+            <div class="game-over">
+                <h2><i class="fas fa-trophy"></i> Game Complete!</h2>
+                <div class="final-score" id="finalScore">0</div>
+                <div class="performance-analysis">
+                    <h3>Performance Analysis</h3>
+                    <div class="performance-stats" id="performanceStats"></div>
+                </div>
+                
+                <div class="leaderboard">
+                    <h3>Leaderboard</h3>
+                    <div id="leaderboardList">
+                        <div class="leaderboard-item">
+                            <div><span class="leaderboard-rank">1.</span> John</div>
+                            <div>12,450 pts</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div><span class="leaderboard-rank">2.</span> Sarah</div>
+                            <div>10,780 pts</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div><span class="leaderboard-rank">3.</span> Alex</div>
+                            <div>9,540 pts</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="startGame()">
+                        <i class="fas fa-redo"></i> Play Again
+                    </button>
+                    <button class="btn btn-secondary" onclick="showStart()">
+                        <i class="fas fa-home"></i> Main Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive capital cities database with difficulty levels and flags
+        const capitalCities = {
+            easy: [
+                {country: "France", capital: "Paris", flag: "🇫🇷"},
+                {country: "Germany", capital: "Berlin", flag: "🇩🇪"},
+                {country: "Italy", capital: "Rome", flag: "🇮🇹"},
+                {country: "Spain", capital: "Madrid", flag: "🇪🇸"},
+                {country: "United Kingdom", capital: "London", flag: "🇬🇧"},
+                {country: "United States", capital: "Washington D.C.", flag: "🇺🇸"},
+                {country: "Canada", capital: "Ottawa", flag: "🇨🇦"},
+                {country: "Australia", capital: "Canberra", flag: "🇦🇺"},
+                {country: "Japan", capital: "Tokyo", flag: "🇯🇵"},
+                {country: "China", capital: "Beijing", flag: "🇨🇳"}
+            ],
+            medium: [
+                {country: "Netherlands", capital: "Amsterdam", flag: "🇳🇱"},
+                {country: "Belgium", capital: "Brussels", flag: "🇧🇪"},
+                {country: "Switzerland", capital: "Bern", flag: "🇨🇭"},
+                {country: "Austria", capital: "Vienna", flag: "🇦🇹"},
+                {country: "Portugal", capital: "Lisbon", flag: "🇵🇹"},
+                {country: "Greece", capital: "Athens", flag: "🇬🇷"},
+                {country: "Poland", capital: "Warsaw", flag: "🇵🇱"},
+                {country: "Czech Republic", capital: "Prague", flag: "🇨🇿"},
+                {country: "Hungary", capital: "Budapest", flag: "🇭🇺"},
+                {country: "Sweden", capital: "Stockholm", flag: "🇸🇪"}
+            ],
+            hard: [
+                {country: "Slovenia", capital: "Ljubljana", flag: "🇸🇮"},
+                {country: "Slovakia", capital: "Bratislava", flag: "🇸🇰"},
+                {country: "Estonia", capital: "Tallinn", flag: "🇪🇪"},
+                {country: "Latvia", capital: "Riga", flag: "🇱🇻"},
+                {country: "Lithuania", capital: "Vilnius", flag: "🇱🇹"},
+                {country: "Moldova", capital: "Chisinau", flag: "🇲🇩"},
+                {country: "Montenegro", capital: "Podgorica", flag: "🇲🇪"},
+                {country: "North Macedonia", capital: "Skopje", flag: "🇲🇰"},
+                {country: "Albania", capital: "Tirana", flag: "🇦🇱"},
+                {country: "Belarus", capital: "Minsk", flag: "🇧🇾"}
+            ],
+            expert: [
+                {country: "Kyrgyzstan", capital: "Bishkek", flag: "🇰🇬"},
+                {country: "Tajikistan", capital: "Dushanbe", flag: "🇹🇯"},
+                {country: "Turkmenistan", capital: "Ashgabat", flag: "🇹🇲"},
+                {country: "Uzbekistan", capital: "Tashkent", flag: "🇺🇿"},
+                {country: "Kazakhstan", capital: "Nur-Sultan", flag: "🇰🇿"},
+                {country: "Bhutan", capital: "Thimphu", flag: "🇧🇹"},
+                {country: "Brunei", capital: "Bandar Seri Begawan", flag: "🇧🇳"},
+                {country: "Palau", capital: "Ngerulmud", flag: "🇵🇼"},
+                {country: "Nauru", capital: "Yaren", flag: "🇳🇷"},
+                {country: "Tuvalu", capital: "Funafuti", flag: "🇹🇻"}
+            ]
+        };
+
+        // Game state
+        let gameState = {
+            currentMode: 'typing',
+            score: 0,
+            currentQuestion: 0,
+            totalQuestions: 20,
+            streak: 0,
+            maxStreak: 0,
+            timeRemaining: 30,
+            timerInterval: null,
+            questions: [],
+            startTime: null,
+            correctAnswers: 0,
+            totalTime: 0,
+            speedMultiplier: 1,
+            comboMultiplier: 1,
+            soundEnabled: true
+        };
+
+        // DOM elements
+        const elements = {
+            startScreen: document.getElementById('startScreen'),
+            gameScreen: document.getElementById('gameScreen'),
+            gameOverScreen: document.getElementById('gameOverScreen'),
+            score: document.getElementById('score'),
+            currentQ: document.getElementById('currentQ'),
+            totalQ: document.getElementById('totalQ'),
+            streak: document.getElementById('streak'),
+            speed: document.getElementById('speed'),
+            question: document.getElementById('question'),
+            difficulty: document.getElementById('difficulty'),
+            answerInput: document.getElementById('answerInput'),
+            typingInput: document.getElementById('typingInput'),
+            multipleChoice: document.getElementById('multipleChoice'),
+            feedback: document.getElementById('feedback'),
+            timerFill: document.getElementById('timerFill'),
+            submitBtn: document.getElementById('submitBtn'),
+            finalScore: document.getElementById('finalScore'),
+            performanceStats: document.getElementById('performanceStats'),
+            flagContainer: document.getElementById('flagContainer'),
+            soundToggle: document.getElementById('soundToggle')
+        };
+
+        // Initialize game
+        function initGame() {
+            // Mode selection
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    gameState.currentMode = btn.dataset.mode;
+                });
+            });
+
+            // Enter key for typing mode
+            elements.answerInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submitAnswer();
+                }
+            });
+
+            // Multiple choice selection
+            document.querySelectorAll('.choice').forEach(choice => {
+                choice.addEventListener('click', () => {
+                    document.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+                    choice.classList.add('selected');
+                });
+            });
+            
+            // Sound toggle
+            elements.soundToggle.addEventListener('click', () => {
+                gameState.soundEnabled = !gameState.soundEnabled;
+                const icon = elements.soundToggle.querySelector('i');
+                if (gameState.soundEnabled) {
+                    icon.className = 'fas fa-volume-up';
+                    playSound('toggle');
+                } else {
+                    icon.className = 'fas fa-volume-mute';
+                }
+            });
+            
+            // Initialize leaderboard
+            updateLeaderboard();
+        }
+
+        function generateQuestions() {
+            const difficulties = ['easy', 'medium', 'hard', 'expert'];
+            const questions = [];
+            
+            // Progressive difficulty
+            for (let i = 0; i < gameState.totalQuestions; i++) {
+                let difficultyLevel;
+                if (i < 5) difficultyLevel = 'easy';
+                else if (i < 10) difficultyLevel = 'medium';
+                else if (i < 15) difficultyLevel = 'hard';
+                else difficultyLevel = 'expert';
+                
+                const categoryQuestions = capitalCities[difficultyLevel];
+                const randomQuestion = categoryQuestions[Math.floor(Math.random() * categoryQuestions.length)];
+                
+                let choices = [];
+                if (gameState.currentMode === 'multiple' || gameState.currentMode === 'flag') {
+                    choices = generateChoices(randomQuestion, difficultyLevel);
+                }
+                
+                questions.push({
+                    ...randomQuestion,
+                    difficulty: difficultyLevel,
+                    choices: choices
+                });
+            }
+            
+            return questions;
+        }
+
+        function generateChoices(correct, difficulty) {
+            const choices = [correct.capital];
+            const allCities = Object.values(capitalCities).flat();
+            
+            while (choices.length < 4) {
+                const randomCity = allCities[Math.floor(Math.random() * allCities.length)].capital;
+                if (!choices.includes(randomCity)) {
+                    choices.push(randomCity);
+                }
+            }
+            
+            return shuffleArray(choices);
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame() {
+            // Reset game state
+            gameState = {
+                ...gameState,
+                score: 0,
+                currentQuestion: 0,
+                streak: 0,
+                maxStreak: 0,
+                timeRemaining: 30,
+                startTime: new Date(),
+                correctAnswers: 0,
+                totalTime: 0,
+                speedMultiplier: 1,
+                comboMultiplier: 1,
+                questions: generateQuestions()
+            };
+            
+            // Show game screen
+            elements.startScreen.style.display = 'none';
+            elements.gameOverScreen.style.display = 'none';
+            elements.gameScreen.style.display = 'block';
+            
+            // Configure input mode
+            if (gameState.currentMode === 'typing') {
+                elements.typingInput.style.display = 'block';
+                elements.multipleChoice.style.display = 'none';
+                elements.flagContainer.style.display = 'none';
+            } else if (gameState.currentMode === 'multiple') {
+                elements.typingInput.style.display = 'none';
+                elements.multipleChoice.style.display = 'grid';
+                elements.flagContainer.style.display = 'none';
+            } else if (gameState.currentMode === 'flag') {
+                elements.typingInput.style.display = 'block';
+                elements.multipleChoice.style.display = 'none';
+                elements.flagContainer.style.display = 'block';
+            }
+            
+            updateDisplay();
+            showQuestion();
+            startTimer();
+            
+            // Play start sound
+            playSound('start');
+        }
+
+        function showQuestion() {
+            const question = gameState.questions[gameState.currentQuestion];
+            
+            if (gameState.currentMode === 'flag') {
+                elements.question.textContent = `What is the capital of this country?`;
+                elements.flagContainer.textContent = question.flag;
+            } else {
+                elements.question.textContent = `What is the capital of ${question.country}?`;
+                elements.flagContainer.textContent = '';
+            }
+            
+            elements.difficulty.textContent = question.difficulty.charAt(0).toUpperCase() + question.difficulty.slice(1);
+            elements.difficulty.className = `difficulty-badge ${question.difficulty}`;
+            
+            if (gameState.currentMode === 'typing' || gameState.currentMode === 'flag') {
+                elements.answerInput.value = '';
+                elements.answerInput.focus();
+            } else {
+                const choices = document.querySelectorAll('.choice');
+                question.choices.forEach((choice, index) => {
+                    choices[index].textContent = choice;
+                    choices[index].classList.remove('selected', 'correct', 'incorrect');
+                });
+            }
+            
+            elements.feedback.style.display = 'none';
+            elements.submitBtn.disabled = false;
+            
+            // Adjust timer based on difficulty and speed
+            const baseTime = {
+                easy: 30,
+                medium: 25,
+                hard: 20,
+                expert: 15
+            };
+            
+            gameState.timeRemaining = Math.max(5, baseTime[question.difficulty] / gameState.speedMultiplier);
+        }
+
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeRemaining -= 0.1;
+                
+                const percentage = (gameState.timeRemaining / (30 / gameState.speedMultiplier)) * 100;
+                elements.timerFill.style.width = `${Math.max(0, percentage)}%`;
+                
+                // Change timer color based on remaining time
+                if (percentage < 25) {
+                    elements.timerFill.style.background = 'linear-gradient(90deg, #ffd43b, #ff6b6b)';
+                } else if (percentage < 50) {
+                    elements.timerFill.style.background = 'linear-gradient(90deg, #51cf66, #ffd43b)';
+                } else {
+                    elements.timerFill.style.background = 'linear-gradient(90deg, #51cf66, #ffd43b, #ff6b6b)';
+                }
+                
+                if (gameState.timeRemaining <= 0) {
+                    timeUp();
+                }
+            }, 100);
+        }
+
+        function timeUp() {
+            clearInterval(gameState.timerInterval);
+            showFeedback(false, `Time's up! The answer was ${gameState.questions[gameState.currentQuestion].capital}`);
+            gameState.streak = 0;
+            gameState.comboMultiplier = 1;
+            
+            // Play time up sound
+            playSound('timeup');
+            
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function submitAnswer() {
+            let userAnswer = '';
+            
+            if (gameState.currentMode === 'typing' || gameState.currentMode === 'flag') {
+                userAnswer = elements.answerInput.value.trim();
+            } else {
+                const selected = document.querySelector('.choice.selected');
+                if (!selected) return;
+                userAnswer = selected.textContent;
+            }
+            
+            if (!userAnswer) return;
+            
+            clearInterval(gameState.timerInterval);
+            elements.submitBtn.disabled = true;
+            
+            const correctAnswer = gameState.questions[gameState.currentQuestion].capital;
+            const isCorrect = normalizeAnswer(userAnswer) === normalizeAnswer(correctAnswer);
+            
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleIncorrectAnswer(correctAnswer);
+            }
+            
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function normalizeAnswer(answer) {
+            return answer.toLowerCase()
+                .replace(/[^\w\s]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function handleCorrectAnswer() {
+            gameState.streak++;
+            gameState.maxStreak = Math.max(gameState.maxStreak, gameState.streak);
+            gameState.correctAnswers++;
+            
+            // Calculate score with multipliers
+            const question = gameState.questions[gameState.currentQuestion];
+            const basePoints = {
+                easy: 100,
+                medium: 200,
+                hard: 300,
+                expert: 500
+            };
+            
+            const timeBonus = Math.floor(gameState.timeRemaining * 10);
+            const streakBonus = gameState.streak >= 3 ? gameState.streak * 50 : 0;
+            const speedBonus = Math.floor((gameState.speedMultiplier - 1) * 100);
+            
+            const totalPoints = (basePoints[question.difficulty] + timeBonus + streakBonus + speedBonus) * gameState.comboMultiplier;
+            gameState.score += totalPoints;
+            
+            // Show combo multiplier for streaks
+            if (gameState.streak >= 3 && gameState.streak % 3 === 0) {
+                showComboMultiplier();
+                gameState.comboMultiplier = Math.min(3, gameState.comboMultiplier + 0.5);
+                playSound('streak');
+            }
+            
+            // Increase speed after every 5 correct answers
+            if (gameState.correctAnswers % 5 === 0 && gameState.speedMultiplier < 3) {
+                gameState.speedMultiplier += 0.2;
+                playSound('levelup');
+            }
+            
+            showFeedback(true, `Correct! +${totalPoints} points`);
+            
+            if (gameState.currentMode === 'multiple') {
+                document.querySelector('.choice.selected').classList.add('correct');
+            }
+            
+            // Play correct sound
+            playSound('correct');
+        }
+
+        function handleIncorrectAnswer(correctAnswer) {
+            gameState.streak = 0;
+            gameState.comboMultiplier = 1;
+            showFeedback(false, `Incorrect. The answer was ${correctAnswer}`);
+            
+            if (gameState.currentMode === 'multiple') {
+                const selected = document.querySelector('.choice.selected');
+                if (selected) selected.classList.add('incorrect');
+                
+                // Highlight correct answer
+                document.querySelectorAll('.choice').forEach(choice => {
+                    if (normalizeAnswer(choice.textContent) === normalizeAnswer(correctAnswer)) {
+                        choice.classList.add('correct');
+                    }
+                });
+            }
+            
+            // Play incorrect sound
+            playSound('incorrect');
+        }
+
+        function showFeedback(isCorrect, message) {
+            elements.feedback.textContent = message;
+            elements.feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            elements.feedback.style.display = 'block';
+        }
+
+        function showComboMultiplier() {
+            const comboElement = document.createElement('div');
+            comboElement.className = 'combo-multiplier';
+            comboElement.innerHTML = `🔥 ${gameState.streak} STREAK! x${gameState.comboMultiplier.toFixed(1)} 🔥`;
+            document.body.appendChild(comboElement);
+            
+            setTimeout(() => {
+                document.body.removeChild(comboElement);
+            }, 1200);
+        }
+
+        function skipQuestion() {
+            clearInterval(gameState.timerInterval);
+            gameState.streak = 0;
+            gameState.comboMultiplier = 1;
+            showFeedback(false, `Skipped. The answer was ${gameState.questions[gameState.currentQuestion].capital}`);
+            
+            // Play skip sound
+            playSound('skip');
+            
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion < gameState.totalQuestions) {
+                showQuestion();
+                startTimer();
+                updateDisplay();
+            } else {
+                endGame();
+            }
+        }
+
+        function updateDisplay() {
+            elements.score.textContent = gameState.score;
+            elements.currentQ.textContent = gameState.currentQuestion + 1;
+            elements.streak.textContent = gameState.streak;
+            elements.speed.textContent = gameState.speedMultiplier.toFixed(1) + 'x';
+        }
+
+        function endGame() {
+            clearInterval(gameState.timerInterval);
+            
+            // Calculate final stats
+            const endTime = new Date();
+            gameState.totalTime = Math.floor((endTime - gameState.startTime) / 1000);
+            const accuracy = Math.round((gameState.correctAnswers / gameState.totalQuestions) * 100);
+            
+            // Update final score display
+            elements.finalScore.textContent = gameState.score;
+            
+            // Update performance stats
+            elements.performanceStats.innerHTML = `
+                <div class="stat-item">
+                    <div>Total Questions:</div>
+                    <div class="stat-value">${gameState.totalQuestions}</div>
+                </div>
+                <div class="stat-item">
+                    <div>Correct Answers:</div>
+                    <div class="stat-value">${gameState.correctAnswers}</div>
+                </div>
+                <div class="stat-item">
+                    <div>Accuracy:</div>
+                    <div class="stat-value">${accuracy}%</div>
+                </div>
+                <div class="stat-item">
+                    <div>Max Streak:</div>
+                    <div class="stat-value">${gameState.maxStreak}</div>
+                </div>
+                <div class="stat-item">
+                    <div>Time Taken:</div>
+                    <div class="stat-value">${gameState.totalTime}s</div>
+                </div>
+                <div class="stat-item">
+                    <div>Final Speed:</div>
+                    <div class="stat-value">${gameState.speedMultiplier.toFixed(1)}x</div>
+                </div>
+            `;
+            
+            // Show game over screen
+            elements.gameScreen.style.display = 'none';
+            elements.gameOverScreen.style.display = 'block';
+            
+            // Play game over sound
+            playSound('gameover');
+        }
+
+        function showStart() {
+            elements.gameOverScreen.style.display = 'none';
+            elements.startScreen.style.display = 'block';
+        }
+
+        function showInstructions() {
+            alert("CAPITAL CITIES SPEED QUIZ INSTRUCTIONS:\n\n1. Choose between Typing, Multiple Choice, or Flag Challenge modes\n2. Answer as many questions correctly as possible\n3. Your score increases with correct answers and speed\n4. Streaks give you bonus points\n5. Timer decreases as difficulty increases\n6. Try to beat your high score!");
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = context.createOscillator();
+                const gainNode = context.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(context.destination);
+                
+                switch (type) {
+                    case 'correct':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, context.currentTime);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.3);
+                        break;
+                    case 'incorrect':
+                        oscillator.type = 'square';
+                        oscillator.frequency.setValueAtTime(349.23, context.currentTime);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.2);
+                        break;
+                    case 'streak':
+                        const now = context.currentTime;
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(659.25, now);
+                        oscillator.frequency.setValueAtTime(783.99, now + 0.1);
+                        oscillator.frequency.setValueAtTime(1046.50, now + 0.2);
+                        gainNode.gain.setValueAtTime(0.3, now);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                        oscillator.start();
+                        oscillator.stop(now + 0.3);
+                        break;
+                    case 'timeup':
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(220, context.currentTime);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.5);
+                        break;
+                    case 'gameover':
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(261.63, context.currentTime);
+                        oscillator.frequency.setValueAtTime(196.00, context.currentTime + 0.3);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.6);
+                        break;
+                    case 'start':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, context.currentTime);
+                        oscillator.frequency.setValueAtTime(659.25, context.currentTime + 0.1);
+                        oscillator.frequency.setValueAtTime(783.99, context.currentTime + 0.2);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.3);
+                        break;
+                    case 'levelup':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(783.99, context.currentTime);
+                        oscillator.frequency.setValueAtTime(1046.50, context.currentTime + 0.1);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.2);
+                        break;
+                    case 'toggle':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(392.00, context.currentTime);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.1);
+                        break;
+                    case 'skip':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(349.23, context.currentTime);
+                        oscillator.frequency.setValueAtTime(293.66, context.currentTime + 0.1);
+                        gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                        oscillator.start();
+                        oscillator.stop(context.currentTime + 0.2);
+                        break;
+                }
+            } catch (e) {
+                console.log('Audio not supported in this environment');
+            }
+        }
+
+        function updateLeaderboard() {
+            // In a real app, this would load from localStorage or a backend
+            // For now, we'll just display a static leaderboard
+        }
+
+        // Initialize the game when the page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
